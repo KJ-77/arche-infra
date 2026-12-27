@@ -16,10 +16,13 @@ const [action = ''] = process.argv.slice(2);
 const command = commands[action];
 if (!command) throw new Error(`Say which one: ${Object.keys(commands).join(', ')}.`);
 
-const files = globSync(action === 'test' ? '**/tests/*.tftest.hcl' : '**/versions.tf', {
-  exclude: (name) => ['node_modules', '.terraform', 'local'].includes(name),
-});
-const folders = [...new Set(files.map((file) => path.dirname(action === 'test' ? path.dirname(file) : file)))].sort();
+// The folders that get applied, and the modules with tests of their own. The other modules are checked as part
+// of whatever uses them.
+const find = (pattern: string) =>
+  globSync(pattern, { exclude: (name) => ['node_modules', '.terraform', 'local'].includes(name) });
+const tested = find('**/tests/*.tftest.hcl').map((file) => path.dirname(path.dirname(file)));
+const applied = find('**/backend.tf').map((file) => path.dirname(file));
+const folders = [...new Set(action === 'test' ? tested : [...tested, ...applied])].sort();
 
 // Every folder uses the same large AWS provider. It's downloaded once: kept in one place, and every new folder
 // starts from the versions another one already has.
