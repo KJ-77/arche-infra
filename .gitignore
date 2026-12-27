@@ -1,0 +1,10 @@
+node_modules/
+local/
+*.local.*
+
+# Terraform's downloads, and files that can hold secrets.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.placeholder.zip

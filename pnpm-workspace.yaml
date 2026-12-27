@@ -1,0 +1,4 @@
+# New releases wait 24 hours before they can be installed, with no silent exceptions: most hijacked
+# packages are caught and pulled within that time.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
